@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HH AI Parser — сопроводительные письма под вакансию</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <h1>HH AI Parser</h1>
+        <p class="subtitle">Найдите вакансию и получите персонализированное сопроводительное письмо</p>
+    </header>
+
+    <main>
+        <!-- Блок 1: Резюме и поиск -->
+        <section class="card">
+            <h2>1. Ваше резюме и поиск</h2>
+            <label for="resume">Текст резюме (навыки, проекты, образование)</label>
+            <textarea id="resume" rows="6" placeholder="Например: Студент 4 курса, Python, FastAPI, SQL. Делал учебный проект — телеграм-бот на aiogram..."></textarea>
+
+            <div class="row">
+                <div class="field">
+                    <label for="query">Поисковый запрос</label>
+                    <input id="query" type="text" value="Python developer" placeholder="Python developer">
+                </div>
+                <div class="field">
+                    <label for="area">Регион</label>
+                    <select id="area">
+                        <option value="113">Россия</option>
+                        <option value="1">Москва</option>
+                        <option value="2">Санкт-Петербург</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="experience">Опыт</label>
+                    <select id="experience">
+                        <option value="">Любой</option>
+                        <option value="noExperience">Без опыта</option>
+                        <option value="between1And3">1–3 года</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="schedule">График</label>
+                    <select id="schedule">
+                        <option value="">Любой</option>
+                        <option value="remote">Удалённо</option>
+                        <option value="fullDay">Полный день</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="searchBtn">Найти вакансии</button>
+            <p id="status" class="status"></p>
+        </section>
+
+        <!-- Блок 2: Результаты -->
+        <section class="card hidden" id="resultsCard">
+            <h2>2. Найденные вакансии</h2>
+            <div id="vacancies"></div>
+        </section>
+
+        <!-- Блок 3: Письмо -->
+        <section class="card hidden" id="letterCard">
+            <h2>3. Сопроводительное письмо</h2>
+            <p id="letterMeta" class="muted"></p>
+            <pre id="letterText"></pre>
+            <button id="copyBtn">Скопировать письмо</button>
+        </section>
+    </main>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
