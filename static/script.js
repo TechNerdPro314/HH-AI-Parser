@@ -19,6 +19,24 @@ function setStatus(text, isError = false) {
     statusEl.className = "status" + (isError ? " error" : "");
 }
 
+/**
+ * Аккуратно превращает неуспешный ответ в Error с человекочитаемым текстом.
+ * Учитывает 422 (валидация), 429 (rate limit), 5xx (внешние сервисы).
+ */
+async function buildError(resp) {
+    if (resp.status === 429) {
+        const retryAfter = resp.headers.get("Retry-After") || "60";
+        return new Error(`Слишком много запросов. Попробуйте через ${retryAfter} сек.`);
+    }
+    try {
+        const data = await resp.json();
+        if (data && data.detail) {
+            return new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail));
+        }
+    } catch (_) { /* тело не JSON — не страшно */ }
+    return new Error(`HTTP ${resp.status}`);
+}
+
 searchBtn.addEventListener("click", async () => {
     const text = queryEl.value.trim();
     if (!text) {
@@ -45,9 +63,12 @@ searchBtn.addEventListener("click", async () => {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(body),
         });
-        if (!resp.ok) throw new Error(`hh.ru вернул ошибку ${resp.status}`);
-        const data = await resp.json();
 
+        if (!resp.ok) {
+            throw await buildError(resp);
+        }
+
+        const data = await resp.json();
         renderVacancies(data.items);
         resultsCard.classList.remove("hidden");
         setStatus(`Найдено вакансий: ${data.found}. Показаны первые ${data.items.length}.`);
@@ -92,6 +113,11 @@ async function generateLetter(vacancyId, vacancyName) {
         resumeEl.focus();
         return;
     }
+    if (resume.length < 50) {
+        setStatus("Резюме слишком короткое — опишите навыки и проекты подробнее (минимум 50 символов)", true);
+        resumeEl.focus();
+        return;
+    }
 
     setStatus(`Генерируем письмо для «${vacancyName}»...`);
     letterCard.classList.add("hidden");
@@ -102,9 +128,12 @@ async function generateLetter(vacancyId, vacancyName) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ resume_text: resume, vacancy_id: vacancyId }),
         });
-        if (!resp.ok) throw new Error(`Ошибка генерации: ${resp.status}`);
-        const data = await resp.json();
 
+        if (!resp.ok) {
+            throw await buildError(resp);
+        }
+
+        const data = await resp.json();
         letterMeta.textContent = `Вакансия: ${vacancyName}`;
         letterText.textContent = data.letter;
         letterCard.classList.remove("hidden");
